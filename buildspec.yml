@@ -5,14 +5,30 @@ phases:
     runtime-versions:
       python: 3.11
     commands:
-      - python --version
+      - echo "Installing Python dependencies"
       - pip install -r requirements.txt
+      - pip install pytest
+
   pre_build:
     commands:
+      - echo "Checking Python syntax"
       - python -m compileall -q app.py
+
   build:
     commands:
-      - echo "Packaging TaskFlow for CodeDeploy"
+      - echo "Running unit tests"
+      - |
+        if find . -type f \( -name 'test_*.py' -o -name '*_test.py' \) | grep -q .; then
+          python -m pytest -q
+        else
+          echo "WARNING: No unit tests found"
+        fi
+      - echo "Preparing CodeDeploy artifacts"
+
+  post_build:
+    commands:
+      - echo "Build completed successfully"
+
 artifacts:
   files:
     - '**/*'
@@ -21,3 +37,4 @@ artifacts:
     - '.git/**/*'
     - '.venv/**/*'
     - '__pycache__/**/*'
+    - '.pytest_cache/**/*'
