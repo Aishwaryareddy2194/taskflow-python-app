@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TaskFlow — Work, made clear</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/"><span class="brand-mark">T</span><span>taskflow<span class="brand-dot">.</span></span></a>
+      <div class="workspace-label">WORKSPACE</div>
+      <a class="nav-item active" href="/"><span class="nav-icon">▦</span> Overview</a>
+      <div class="sidebar-bottom">
+        <div class="help-card"><div class="help-icon">✦</div><strong>Keep your day in flow</strong><p>A little progress every day adds up.</p></div>
+        <div class="profile"><div class="avatar">A</div><div><strong>Alex Morgan</strong><small>Personal workspace</small></div><span class="more">···</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><div class="crumb">Workspace <span>/</span> Overview</div><div class="top-actions"><span class="today">{{ now }}</span><div class="top-avatar">A</div></div></header>
+      <section class="welcome">
+        <div><div class="eyebrow">YOUR WORKSPACE</div><h1>Make today <span>count.</span></h1><p>Good things happen when you focus on one task at a time.</p></div>
+        <div class="welcome-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="art-card"><span>✦</span><b>Stay focused</b><small>You've got this.</small></div></div>
+      </section>
+
+      <section class="stats">
+        <article class="stat-card"><div class="stat-top"><span>Total tasks</span><span class="stat-icon purple">▤</span></div><strong>{{ total }}</strong><small>Across your workspace</small></article>
+        <article class="stat-card"><div class="stat-top"><span>In progress</span><span class="stat-icon blue">◷</span></div><strong>{{ in_progress }}</strong><small>Keep the momentum</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Pending</span><span class="stat-icon orange">◌</span></div><strong>{{ pending }}</strong><small>Ready when you are</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Completed</span><span class="stat-icon green">✓</span></div><strong>{{ completed }}</strong><small>Nice work — keep it up</small></article>
+      </section>
+
+      <section class="content-grid">
+        <div class="tasks-panel">
+          <div class="section-heading"><div><div class="eyebrow">YOUR TASK LIST</div><h2>All tasks <span class="count">{{ total }}</span></h2></div><span class="live-dot">● Live overview</span></div>
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}
+          {% endwith %}
+          <div class="task-list">
+            {% for task in tasks %}
+            <article class="task-row">
+              <div class="task-main">
+                <div class="task-check {% if task.status == 'Completed' %}checked{% endif %}">{% if task.status == 'Completed' %}✓{% else %}•{% endif %}</div>
+                <div class="task-copy"><strong>{{ task.title }}</strong><p>{{ task.description or 'No description added.' }}</p><div class="task-meta"><span class="priority {{ task.priority|lower }}">{{ task.priority }} priority</span>{% if task.due_date %}<span>Due {{ task.due_date }}</span>{% endif %}</div></div>
+              </div>
+              <div class="task-controls">
+                <form method="post" action="{{ url_for('update_status', task_id=task.id) }}">
+                  <select name="status" aria-label="Update status" onchange="this.form.submit()">
+                    {% for status in ['Pending', 'In Progress', 'Completed'] %}<option value="{{ status }}" {% if task.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}
+                  </select>
+                </form>
+                <form method="post" action="{{ url_for('delete_task', task_id=task.id) }}" onsubmit="return confirm('Delete this task?')"><button class="delete-btn" title="Delete task" aria-label="Delete task">×</button></form>
+              </div>
+            </article>
+            {% else %}<div class="empty">No tasks yet. Add your first task to get started.</div>{% endfor %}
+          </div>
+        </div>
+
+        <aside class="add-panel">
+          <div class="add-heading"><div class="add-icon">＋</div><div><div class="eyebrow">GET STARTED</div><h2>New task</h2></div></div>
+          <p class="form-intro">Capture what needs to get done.</p>
+          <form method="post" action="{{ url_for('add_task') }}" class="task-form">
+            <label for="title">Task title</label><input id="title" name="title" placeholder="e.g. Prepare deployment" maxlength="120" required>
+            <label for="description">Description <span>(optional)</span></label><textarea id="description" name="description" rows="3" placeholder="Add a few details..."></textarea>
+            <label for="priority">Priority</label><select id="priority" name="priority"><option>Medium</option><option>High</option><option>Low</option></select>
+            <label for="due_date">Due date <span>(optional)</span></label><input id="due_date" name="due_date" type="date">
+            <button class="submit-btn" type="submit">Create task <span>→</span></button>
+          </form>
+          <div class="tip"><span>✧</span><p><strong>Quick tip</strong><br>Break big goals into small, actionable tasks.</p></div>
+        </aside>
+      </section>
+      <footer>Made for focused days <span>·</span> TaskFlow</footer>
+    </main>
+  </div>
+  <script>document.querySelectorAll('.flash').forEach(el => setTimeout(() => el.remove(), 3500));</script>
+</body>
+</html>

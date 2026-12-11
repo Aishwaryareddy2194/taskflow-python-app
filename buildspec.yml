@@ -1,0 +1,23 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.11
+    commands:
+      - python --version
+      - pip install -r requirements.txt
+  pre_build:
+    commands:
+      - python -m compileall -q app.py
+  build:
+    commands:
+      - echo "Packaging TaskFlow for CodeDeploy"
+artifacts:
+  files:
+    - '**/*'
+  discard-paths: no
+  exclude-paths:
+    - '.git/**/*'
+    - '.venv/**/*'
+    - '__pycache__/**/*'
