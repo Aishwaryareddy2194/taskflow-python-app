@@ -4,7 +4,8 @@ files:
   - source: /
     destination: /opt/taskflow
     overwrite: true
-    
+file_exists_behavior: OVERWRITE 
+
 permissions:
   - object: /opt/taskflow
     pattern: "**"
