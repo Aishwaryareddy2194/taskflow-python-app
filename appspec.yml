@@ -4,7 +4,7 @@ files:
   - source: /
     destination: /opt/taskflow
     overwrite: true
-
+    
 permissions:
   - object: /opt/taskflow
     pattern: "**"
